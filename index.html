@@ -3,312 +3,149 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#080b14">
 <title>FRAYDEY AI</title>
-
 <style>
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  background: #080b14;
-  color: white;
-  font-family: Arial, sans-serif;
-}
-
-header {
-  padding: 20px;
-  background: #111827;
-  border-bottom: 1px solid #263449;
-}
-
-header h2 {
-  margin: 0;
-  color: #38bdf8;
-}
-
-#status {
-  color: #22c55e;
-  font-size: 12px;
-  margin-top: 7px;
-}
-
-#chat {
-  height: calc(100dvh - 160px);
-  overflow-y: auto;
-  padding: 15px;
-}
-
-.msg {
-  padding: 13px;
-  margin: 12px 0;
-  border-radius: 13px;
-  background: #172033;
-  line-height: 1.5;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.user {
-  background: #075985;
-  margin-left: 25px;
-}
-
-.bot {
-  margin-right: 25px;
-}
-
-footer {
-  position: fixed;
-  bottom: 0;
-  width: 100%;
-  display: flex;
-  gap: 7px;
-  padding: 10px;
-  background: #111827;
-}
-
-input {
-  flex: 1;
-  min-width: 0;
-  padding: 13px;
-  border: 1px solid #334155;
-  border-radius: 12px;
-  background: #1e293b;
-  color: white;
-}
-
-button {
-  border: 0;
-  border-radius: 10px;
-  padding: 12px;
-  background: #0284c7;
-  color: white;
-  font-weight: bold;
-}
-
-#mic {
-  background: #334155;
-}
-
+*{box-sizing:border-box}
+body{margin:0;background:#080b14;color:white;font-family:Arial}
+header{padding:20px;background:#111827;border-bottom:1px solid #263449}
+h2{margin:0;color:#38bdf8}
+#status{font-size:12px;margin-top:8px;color:#22c55e}
+#chat{height:calc(100dvh - 150px);overflow-y:auto;padding:15px}
+.msg{padding:13px;margin:12px 0;border-radius:13px;background:#172033;white-space:pre-wrap;overflow-wrap:anywhere}
+.user{background:#075985;margin-left:25px}
+.bot{margin-right:25px}
+footer{position:fixed;bottom:0;width:100%;display:flex;gap:7px;padding:10px;background:#111827}
+input{flex:1;min-width:0;padding:13px;border:1px solid #334155;border-radius:12px;background:#1e293b;color:white}
+button{border:0;border-radius:10px;padding:12px;background:#0284c7;color:white;font-weight:bold}
 </style>
 </head>
-
 <body>
 
 <header>
-  <h2>🤖 FRAYDEY AI</h2>
-  <div id="status">● Çevrimdışı motor hazır</div>
+<h2>🤖 FRAYDEY AI</h2>
+<div id="status">● Bağlanıyor...</div>
 </header>
 
 <div id="chat">
-  <div class="msg bot">
-    Merhaba! Ben FRAYDEY AI.
-
-    Hem çevrimdışı hem çevrimiçi çalışacak şekilde geliştiriliyorum.
-
-    Sana nasıl yardımcı olabilirim?
-  </div>
+<div class="msg bot">Merhaba! Ben FRAYDEY AI. Göreve hazırım! 🚀</div>
 </div>
 
 <footer>
-  <input
-    id="mesaj"
-    placeholder="FRAYDEY'e yaz..."
-    autocomplete="off"
-  >
-  <button id="mic" onclick="sesli()">🎤</button>
-  <button onclick="gonder()">➤</button>
+<input id="mesaj" placeholder="FRAYDEY'e yaz...">
+<button onclick="sesli()">🎤</button>
+<button onclick="gonder()">➤</button>
 </footer>
 
 <script>
+const SERVER="https://fraydey-1.onrender.com";
+const chat=document.getElementById("chat");
+const input=document.getElementById("mesaj");
+const statusText=document.getElementById("status");
 
-const chat = document.getElementById("chat");
-const input = document.getElementById("mesaj");
-const statusText = document.getElementById("status");
+let hafiza=[];
+try{
+hafiza=JSON.parse(localStorage.getItem("fraydey_memory")||"[]");
+if(!Array.isArray(hafiza))hafiza=[];
+}catch(e){hafiza=[];}
 
-const KEY = "fraydey_memory_v2";
-
-let hafiza = [];
-
-try {
-  hafiza = JSON.parse(localStorage.getItem(KEY) || "[]");
-  if (!Array.isArray(hafiza)) hafiza = [];
-} catch {
-  hafiza = [];
+function kaydet(){
+localStorage.setItem("fraydey_memory",JSON.stringify(hafiza.slice(-100)));
 }
 
-function kaydet() {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(hafiza));
-  } catch (e) {
-    console.log("Hafıza kaydedilemedi", e);
-  }
+function mesajEkle(yazi,tur){
+const div=document.createElement("div");
+div.className="msg "+tur;
+div.textContent=yazi;
+chat.appendChild(div);
+chat.scrollTop=chat.scrollHeight;
 }
 
-function mesajEkle(yazi, tur) {
-  const div = document.createElement("div");
-  div.className = "msg " + tur;
-  div.textContent = yazi;
-  chat.appendChild(div);
-  chat.scrollTop = chat.scrollHeight;
+hafiza.forEach(x=>mesajEkle(x.yazi,x.tur));
+
+function hafizayaEkle(yazi,tur){
+hafiza.push({yazi,tur});
+hafiza=hafiza.slice(-100);
+kaydet();
 }
 
-function hafizayaEkle(yazi, tur) {
-  hafiza.push({ yazi, tur });
-
-  if (hafiza.length > 100) {
-    hafiza = hafiza.slice(-100);
-  }
-
-  kaydet();
+function cevapla(m){
+let x=m.toLocaleLowerCase("tr-TR");
+if(x.includes("merhaba")||x.includes("selam"))return "Merhaba! FRAYDEY göreve hazır. 🤖";
+if(x.includes("nasılsın"))return "Harikayım! Senin için hazırım.";
+if(x.includes("saat"))return "Saat: "+new Date().toLocaleTimeString("tr-TR");
+if(x.includes("tarih"))return "Tarih: "+new Date().toLocaleDateString("tr-TR");
+if(x.includes("kimsin"))return "Ben FRAYDEY AI, kişisel asistanınım.";
+if(x.includes("yardım"))return "Bana sorular sorabilir, saat ve tarihi öğrenebilirsin.";
+if(x.includes("teşekkür"))return "Rica ederim!";
+return "Şu anda çevrimdışı moddayım. İnternetli yapay zekâya erişemiyorum.";
 }
 
-function cevapla(mesaj) {
-  const m = mesaj.toLocaleLowerCase("tr-TR");
+async function gonder(){
+const mesaj=input.value.trim();
+if(!mesaj)return;
 
-  const ad = localStorage.getItem("fraydey_ad");
+input.value="";
+mesajEkle("Sen: "+mesaj,"user");
+hafizayaEkle("Sen: "+mesaj,"user");
+input.disabled=true;
+statusText.textContent="● Cevap hazırlanıyor...";
 
-  if (
-    m.includes("merhaba") ||
-    m.includes("selam")
-  ) {
-    return "Merhaba" + (ad ? " " + ad : "") +
-      "! FRAYDEY göreve hazır. 🤖";
-  }
-
-  if (m.includes("nasılsın")) {
-    return "Harikayım! Sistemlerim çalışıyor. 🚀";
-  }
-
-  if (
-    m.includes("benim adım") ||
-    m.includes("adım ")
-  ) {
-    const bulunan = mesaj.match(
-      /(?:benim\s+)?adım\s+(.+)/i
-    );
-
-    if (bulunan && bulunan[1]) {
-      const yeniAd = bulunan[1].trim();
-
-      localStorage.setItem("fraydey_ad", yeniAd);
-
-      return "Memnun oldum " + yeniAd +
-        "! İsmini hafızama kaydettim.";
-    }
-  }
-
-  if (m.includes("adımı hatırla")) {
-    return "Senin adın: " +
-      (ad || "Henüz ismini bilmiyorum.");
-  }
-
-  if (m.includes("saat")) {
-    return "Şu an saat: " +
-      new Date().toLocaleTimeString("tr-TR");
-  }
-
-  if (m.includes("tarih")) {
-    return "Bugünün tarihi: " +
-      new Date().toLocaleDateString("tr-TR");
-  }
-
-  if (m.includes("yardım")) {
-    return "FRAYDEY komutları:\n\n" +
-      "• Merhaba\n" +
-      "• Nasılsın?\n" +
-      "• Saat kaç?\n" +
-      "• Bugünün tarihi\n" +
-      "• Benim adım ...\n" +
-      "• Adımı hatırla\n" +
-      "• Teşekkür ederim";
-  }
-
-  if (m.includes("teşekkür")) {
-    return "Rica ederim! Yardımcı olmak görevim. 😊";
-  }
-
-  if (m.includes("kimsin")) {
-    return "Ben FRAYDEY AI. Kişisel yapay zekâ asistanınım.";
-  }
-
-  return "Bu soruyu çevrimdışı modda henüz bilmiyorum. İnternetli yapay zekâ bağlantısı henüz kurulmadı.";
-}
-
-// Eski mesajları yükle
-hafiza.forEach(item => {
-  mesajEkle(item.yazi, item.tur);
+try{
+const response=await fetch(SERVER+"/chat",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({message:mesaj})
 });
 
-function gonder() {
-  const mesaj = input.value.trim();
+if(!response.ok)throw new Error("Sunucu hatası");
 
-  if (!mesaj) return;
+const data=await response.json();
+const cevap=data.reply||"Sunucudan cevap gelmedi.";
 
-  mesajEkle("Sen: " + mesaj, "user");
-  hafizayaEkle("Sen: " + mesaj, "user");
+mesajEkle("FRAYDEY: "+cevap,"bot");
+hafizayaEkle("FRAYDEY: "+cevap,"bot");
+statusText.textContent="● FRAYDEY ONLINE";
 
-  const cevap = cevapla(mesaj);
-
-  mesajEkle("FRAYDEY: " + cevap, "bot");
-  hafizayaEkle("FRAYDEY: " + cevap, "bot");
-
-  input.value = "";
-  input.focus();
+}catch(error){
+const cevap=cevapla(mesaj);
+mesajEkle("FRAYDEY: "+cevap,"bot");
+hafizayaEkle("FRAYDEY: "+cevap,"bot");
+statusText.textContent="● Çevrimdışı mod";
+}finally{
+input.disabled=false;
+input.focus();
+}
 }
 
-input.addEventListener("keydown", function(e) {
-  if (e.key === "Enter") {
-    gonder();
-  }
+input.addEventListener("keydown",e=>{
+if(e.key==="Enter")gonder();
 });
 
-// Sesli giriş
-function sesli() {
-  const SpeechRecognition =
-    window.SpeechRecognition ||
-    window.webkitSpeechRecognition;
-
-  if (!SpeechRecognition) {
-    alert("Tarayıcın ses tanımayı desteklemiyor.");
-    return;
-  }
-
-  const recognition = new SpeechRecognition();
-
-  recognition.lang = "tr-TR";
-  recognition.interimResults = false;
-
-  recognition.onresult = function(event) {
-    input.value =
-      event.results[0][0].transcript;
-    gonder();
-  };
-
-  recognition.onerror = function() {
-    alert("Ses tanıma kullanılamadı.");
-  };
-
-  recognition.start();
+function sesli(){
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SR){alert("Ses tanıma desteklenmiyor.");return;}
+const r=new SR();
+r.lang="tr-TR";
+r.onresult=e=>{
+input.value=e.results[0][0].transcript;
+gonder();
+};
+r.onerror=()=>alert("Ses tanıma kullanılamadı.");
+r.start();
 }
 
-// Bağlantı durumu
-function baglantiKontrol() {
-  statusText.textContent = navigator.onLine
-    ? "● İnternet var – AI sunucusu henüz bağlanmadı"
-    : "● Çevrimdışı motor hazır";
+async function kontrol(){
+try{
+const r=await fetch(SERVER);
+if(!r.ok)throw new Error();
+statusText.textContent="● Sunucu erişilebilir";
+}catch(e){
+statusText.textContent="● Sunucuya ulaşılamıyor";
 }
-
-window.addEventListener("online", baglantiKontrol);
-window.addEventListener("offline", baglantiKontrol);
-
-baglantiKontrol();
-
+}
+kontrol();
 </script>
-
 </body>
 </html>
